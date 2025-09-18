@@ -6,8 +6,7 @@ import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Separator } from './ui/separator';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { Plus, Minus, Trash2, ShoppingBag, Loader2 } from 'lucide-react';
-import { api } from '../utils/api';
+import { Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
 
 interface CartPageProps {
   cartItems: any[];
@@ -26,8 +25,6 @@ export function CartPage({ cartItems, onUpdateCart, onRemoveFromCart, onNavigate
     city: '',
     paymentMode: 'cod'
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   const gst = Math.round(subtotal * 0.18);
@@ -46,60 +43,10 @@ export function CartPage({ cartItems, onUpdateCart, onRemoveFromCart, onNavigate
     }
   };
 
-  const handleConfirmOrder = async () => {
-    try {
-      setIsSubmitting(true);
-      
-      // Create customer profile
-      await api.createCustomer({
-        name: customerInfo.name,
-        mobile: customerInfo.mobile,
-        addresses: [{
-          street: customerInfo.street,
-          landmark: customerInfo.landmark,
-          pincode: customerInfo.pincode,
-          city: customerInfo.city
-        }]
-      });
-
-      // Create order
-      const orderData = {
-        customerInfo: {
-          name: customerInfo.name,
-          mobile: customerInfo.mobile,
-          address: {
-            street: customerInfo.street,
-            landmark: customerInfo.landmark,
-            pincode: customerInfo.pincode,
-            city: customerInfo.city
-          }
-        },
-        items: cartItems,
-        total: total,
-        paymentMode: customerInfo.paymentMode,
-        subtotal: subtotal,
-        gst: gst,
-        deliveryFee: deliveryFee
-      };
-
-      const response = await api.createOrder(orderData);
-      
-      if (response.success) {
-        setOrderSuccess(response.data.id);
-        // Store order ID for tracking
-        localStorage.setItem('currentOrderId', response.data.id);
-        setTimeout(() => {
-          onNavigate('track');
-        }, 2000);
-      } else {
-        throw new Error('Failed to create order');
-      }
-    } catch (error) {
-      console.error('Error creating order:', error);
-      alert('Sorry, there was an error processing your order. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleConfirmOrder = () => {
+    // Here you would typically send the order to your backend
+    alert('Order confirmed! You will receive a confirmation SMS shortly.');
+    onNavigate('track');
   };
 
   if (cartItems.length === 0) {
@@ -302,29 +249,13 @@ export function CartPage({ cartItems, onUpdateCart, onRemoveFromCart, onNavigate
                   </Select>
                 </div>
                 
-                {orderSuccess ? (
-                  <div className="text-center py-4">
-                    <div className="text-4xl mb-2">✅</div>
-                    <h3 className="text-lg text-[#2E7D32] mb-2">Order Confirmed!</h3>
-                    <p className="text-sm text-[#555555] mb-2">Order ID: {orderSuccess}</p>
-                    <p className="text-sm text-[#555555]">Redirecting to order tracking...</p>
-                  </div>
-                ) : (
-                  <Button 
-                    onClick={handleConfirmOrder}
-                    className="w-full bg-gradient-to-r from-[#FF8C00] to-[#2E7D32] hover:from-[#E07600] hover:to-[#1B5E20] text-white py-3 rounded-xl text-lg transition-all duration-300 hover:scale-105"
-                    disabled={!customerInfo.name || !customerInfo.mobile || !customerInfo.street || !customerInfo.pincode || !customerInfo.city || isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Processing Order...
-                      </>
-                    ) : (
-                      `Confirm Order - ₹${total}`
-                    )}
-                  </Button>
-                )}
+                <Button 
+                  onClick={handleConfirmOrder}
+                  className="w-full bg-gradient-to-r from-[#FF8C00] to-[#2E7D32] hover:from-[#E07600] hover:to-[#1B5E20] text-white py-3 rounded-xl text-lg transition-all duration-300 hover:scale-105"
+                  disabled={!customerInfo.name || !customerInfo.mobile || !customerInfo.street || !customerInfo.pincode || !customerInfo.city}
+                >
+                  Confirm Order - ₹{total}
+                </Button>
               </CardContent>
             </Card>
           </div>

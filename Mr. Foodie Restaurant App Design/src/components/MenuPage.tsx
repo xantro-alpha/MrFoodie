@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
-import { Search, Plus, Minus, Loader2 } from 'lucide-react';
-import { api } from '../utils/api';
+import { Search, Plus, Minus } from 'lucide-react';
 
 interface MenuPageProps {
   onAddToCart: (item: any) => void;
@@ -15,9 +14,6 @@ interface MenuPageProps {
 export function MenuPage({ onAddToCart, cartItems }: MenuPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [menuItems, setMenuItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const categories = [
     { id: 'all', name: 'All Items', hindi: 'सभी व्यंजन' },
@@ -30,28 +26,42 @@ export function MenuPage({ onAddToCart, cartItems }: MenuPageProps) {
     { id: 'beverages', name: 'Beverages', hindi: 'पेय' },
   ];
 
-  // Fetch menu items from backend
-  useEffect(() => {
-    async function fetchMenuItems() {
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await api.getMenuItems();
-        if (response.success) {
-          setMenuItems(response.data);
-        } else {
-          setError('Failed to fetch menu items');
-        }
-      } catch (err) {
-        console.error('Error fetching menu:', err);
-        setError('Unable to load menu. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchMenuItems();
-  }, []);
+  const menuItems = [
+    // Starters
+    { id: 1, name: 'Paneer Tikka', hindi: 'पनीर टिक्का', price: 220, category: 'starters', image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300&h=200&fit=crop' },
+    { id: 2, name: 'Samosa', hindi: 'समोसा', price: 60, category: 'starters', image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=300&h=200&fit=crop' },
+    { id: 3, name: 'Aloo Tikki', hindi: 'आलू टिक्की', price: 80, category: 'starters', image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=300&h=200&fit=crop' },
+    
+    // South Indian
+    { id: 4, name: 'Masala Dosa', hindi: 'मसाला डोसा', price: 180, category: 'south', image: 'https://images.unsplash.com/photo-1743615467204-8fdaa85ff2db?w=300&h=200&fit=crop' },
+    { id: 5, name: 'Idli Sambhar', hindi: 'इडली सांभर', price: 120, category: 'south', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=300&h=200&fit=crop' },
+    { id: 6, name: 'Uttapam', hindi: 'उत्तपम', price: 160, category: 'south', image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=300&h=200&fit=crop' },
+    
+    // North Indian
+    { id: 7, name: 'Paneer Butter Masala', hindi: 'पनीर बटर मसाला', price: 280, category: 'north', image: 'https://images.unsplash.com/photo-1708793873401-e8c6c153b76a?w=300&h=200&fit=crop' },
+    { id: 8, name: 'Dal Makhani', hindi: 'दाल मखनी', price: 240, category: 'north', image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=300&h=200&fit=crop' },
+    { id: 9, name: 'Chole Bhature', hindi: 'छोले भटूरे', price: 220, category: 'north', image: 'https://images.unsplash.com/photo-1676138937651-b6f7751b2a91?w=300&h=200&fit=crop' },
+    
+    // Breads
+    { id: 10, name: 'Butter Naan', hindi: 'बटर नान', price: 60, category: 'breads', image: 'https://images.unsplash.com/photo-1628700715463-9bf9a71c691a?w=300&h=200&fit=crop' },
+    { id: 11, name: 'Garlic Naan', hindi: 'लहसुन नान', price: 80, category: 'breads', image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=300&h=200&fit=crop' },
+    { id: 12, name: 'Tandoori Roti', hindi: 'तंदूरी रोटी', price: 40, category: 'breads', image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300&h=200&fit=crop' },
+    
+    // Rice & Biryani
+    { id: 13, name: 'Veg Biryani', hindi: 'वेज बिरयानी', price: 320, category: 'rice', image: 'https://images.unsplash.com/photo-1563379091339-03246963d396?w=300&h=200&fit=crop' },
+    { id: 14, name: 'Jeera Rice', hindi: 'जीरा चावल', price: 160, category: 'rice', image: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=300&h=200&fit=crop' },
+    { id: 15, name: 'Paneer Pulao', hindi: 'पनीर पुलाव', price: 280, category: 'rice', image: 'https://images.unsplash.com/photo-1602926345374-4b5ab1734b1a?w=300&h=200&fit=crop' },
+    
+    // Sweets
+    { id: 16, name: 'Gulab Jamun', hindi: 'गुलाब जामुन', price: 120, category: 'sweets', image: 'https://images.unsplash.com/photo-1617013451942-441bbba35a5e?w=300&h=200&fit=crop' },
+    { id: 17, name: 'Rasgulla', hindi: 'रसगुल्ला', price: 100, category: 'sweets', image: 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=300&h=200&fit=crop' },
+    { id: 18, name: 'Kheer', hindi: 'खीर', price: 140, category: 'sweets', image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=200&fit=crop' },
+    
+    // Beverages
+    { id: 19, name: 'Masala Chai', hindi: 'मसाला चाय', price: 40, category: 'beverages', image: 'https://images.unsplash.com/photo-1571934661159-65651ba2cccd?w=300&h=200&fit=crop' },
+    { id: 20, name: 'Lassi', hindi: 'लस्सी', price: 80, category: 'beverages', image: 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?w=300&h=200&fit=crop' },
+    { id: 21, name: 'Fresh Lime Water', hindi: 'नींबू पानी', price: 60, category: 'beverages', image: 'https://images.unsplash.com/photo-1594631661960-869a83c8ea1c?w=300&h=200&fit=crop' },
+  ];
 
   const filteredItems = menuItems.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -114,33 +124,9 @@ export function MenuPage({ onAddToCart, cartItems }: MenuPageProps) {
           ))}
         </div>
 
-        {/* Loading State */}
-        {loading && (
-          <div className="flex justify-center items-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-[#2E7D32]" />
-            <span className="ml-2 text-[#555555]">Loading delicious menu...</span>
-          </div>
-        )}
-
-        {/* Error State */}
-        {error && (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">😔</div>
-            <h3 className="text-xl text-[#222222] mb-2">Oops! Something went wrong</h3>
-            <p className="text-[#555555] mb-4">{error}</p>
-            <Button 
-              onClick={() => window.location.reload()}
-              className="bg-[#2E7D32] hover:bg-[#1B5E20] text-white px-6 py-2 rounded-xl"
-            >
-              Try Again
-            </Button>
-          </div>
-        )}
-
         {/* Menu Items Grid */}
-        {!loading && !error && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredItems.map((item) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredItems.map((item) => {
             const quantity = getItemQuantity(item.id);
             return (
               <Card key={item.id} className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 rounded-2xl overflow-hidden border-0 shadow-lg">
@@ -194,10 +180,9 @@ export function MenuPage({ onAddToCart, cartItems }: MenuPageProps) {
               </Card>
             );
           })}
-          </div>
-        )}
+        </div>
 
-        {!loading && !error && filteredItems.length === 0 && (
+        {filteredItems.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">🔍</div>
             <h3 className="text-xl text-[#222222] mb-2">No dishes found</h3>

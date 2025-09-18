@@ -4,8 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
-import { Phone, MapPin, Clock, MessageSquare, Instagram, Facebook, Mail, Loader2 } from 'lucide-react';
-import { api } from '../utils/api';
+import { Phone, MapPin, Clock, MessageSquare, Instagram, Facebook, Mail } from 'lucide-react';
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -13,34 +12,16 @@ export function ContactPage() {
     mobile: '',
     message: ''
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    try {
-      setIsSubmitting(true);
-      
-      const response = await api.submitContactForm(formData);
-      
-      if (response.success) {
-        setSubmitSuccess(true);
-        setFormData({ name: '', mobile: '', message: '' });
-        setTimeout(() => setSubmitSuccess(false), 5000);
-      } else {
-        throw new Error('Failed to submit form');
-      }
-    } catch (error) {
-      console.error('Error submitting contact form:', error);
-      alert('Sorry, there was an error sending your message. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Here you would typically send the form data to your backend
+    alert('Thank you for your message! We will get back to you soon.');
+    setFormData({ name: '', mobile: '', message: '' });
   };
 
   const contactInfo = [
@@ -197,28 +178,12 @@ export function ContactPage() {
                     />
                   </div>
                   
-                  {submitSuccess ? (
-                    <div className="text-center py-4">
-                      <div className="text-4xl mb-2">✅</div>
-                      <h3 className="text-lg text-[#2E7D32] mb-2">Message Sent!</h3>
-                      <p className="text-sm text-[#555555]">Thank you for contacting us. We'll get back to you soon!</p>
-                    </div>
-                  ) : (
-                    <Button 
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full bg-gradient-to-r from-[#2E7D32] to-[#FF8C00] hover:from-[#1B5E20] hover:to-[#E07600] text-white py-3 rounded-xl transition-all duration-300 hover:scale-105"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          Sending...
-                        </>
-                      ) : (
-                        'Send Message'
-                      )}
-                    </Button>
-                  )}
+                  <Button 
+                    type="submit"
+                    className="w-full bg-gradient-to-r from-[#2E7D32] to-[#FF8C00] hover:from-[#1B5E20] hover:to-[#E07600] text-white py-3 rounded-xl transition-all duration-300 hover:scale-105"
+                  >
+                    Send Message
+                  </Button>
                 </form>
               </CardContent>
             </Card>
